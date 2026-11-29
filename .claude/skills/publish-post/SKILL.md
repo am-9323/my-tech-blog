@@ -45,7 +45,8 @@ argument-hint: "[記事の slug（任意）]"
 ## 4. ブランチの準備と frontmatter の更新
 
 1. `git fetch origin main` を `allowed_domains: ["github.com"]` 付きで実行する
-2. `git switch -c add/<slug> origin/main` でブランチを作る（未追跡の記事ファイルはそのまま持ち越される）。同名のブランチがすでにある場合は止めて確認する
+2. `git switch --no-track -c add/<slug> origin/main` でブランチを作る（未追跡の記事ファイルはそのまま持ち越される）。同名のブランチがすでにある場合は止めて確認する
+   - `--no-track` は必須。付けないと追跡の設定を `.git/config` に書こうとして sandbox で失敗し、ブランチだけ作られて切り替わらない
 3. `index.md` の frontmatter を Edit で更新する（`draft: false`、`pubDate: <今日の日付>`）
 
 ## 5. ローカルでの確認
