@@ -34,20 +34,22 @@ argument-hint: "[記事の slug（任意）]"
 
 - **記事**：タイトル、slug、公開後の URL（`https://tech-blog.am9323.com/blog/<slug>/`）
 - **frontmatter の変更**：`draft: true` → `false`、`pubDate` を今日の日付（日本時間。`TZ=Asia/Tokyo date +%F`）に変更
-- **ブランチ名**：`add/<slug>`（最新の origin/main から作る）
+- **ブランチ名**：`add/<slug>`（手元の main を最新にしてから、そこから作る）
 - **コミット対象のファイル**：記事フォルダ内のファイルを一覧で示す
 - **コミットメッセージ**：`add: 「<記事タイトル>」の記事を公開`
 - **PR のタイトルと本文**：タイトルはコミットメッセージと同じ。本文は「概要」「変更内容」「確認したこと」の見出しで書く
-- **マージ方法**：CI（`check` と `Workers Builds: my-tech-blog`）がすべて成功したら、マージコミットでマージし、リモートのブランチを削除する
+- **マージ方法**：CI（`check` と `Workers Builds: my-tech-blog`）がすべて成功したら、マージコミットでマージし、リモートとローカルの作業ブランチを削除して、手元の main を最新にする
 
 ユーザーが修正を求めたら直して再提示する。承認されたら手順 4〜9 を続けて進める。
 
 ## 4. ブランチの準備と frontmatter の更新
 
-1. `git fetch origin main` を `allowed_domains: ["github.com"]` 付きで実行する
-2. `git switch --no-track -c add/<slug> origin/main` でブランチを作る（未追跡の記事ファイルはそのまま持ち越される）。同名のブランチがすでにある場合は止めて確認する
-   - `--no-track` は必須。付けないと追跡の設定を `.git/config` に書こうとして sandbox で失敗し、ブランチだけ作られて切り替わらない
-3. `index.md` の frontmatter を Edit で更新する（`draft: false`、`pubDate: <今日の日付>`）
+git は `git -C <リポジトリの絶対パス> ...` の形で単独のコマンドとして実行する（`cd … &&` でつなぐと sandbox 内で動き、`.git` への書き込みで失敗しやすい）。
+
+1. main にいない場合は `git switch main` で切り替える（未追跡の記事ファイルはそのまま持ち越される）
+2. `git pull --ff-only origin main` を `allowed_domains: ["github.com"]` 付きで実行し、手元の main を最新にする。fast-forward できない場合は止めて報告する
+3. `git switch -c add/<slug>` でブランチを作る。同名のブランチがすでにある場合は止めて確認する
+4. `index.md` の frontmatter を Edit で更新する（`draft: false`、`pubDate: <今日の日付>`）
 
 ## 5. ローカルでの確認
 
@@ -77,6 +79,12 @@ gh pr merge <PR番号> --repo am-9323/my-tech-blog --merge --delete-branch
 
 マージ後、`gh pr view <PR番号> --repo am-9323/my-tech-blog --json mergeCommit,state` でマージされたことと、マージコミットの SHA を確認する。
 
+続けて、手元の後片づけをする（それぞれ単独で実行する）。
+
+1. `git -C <リポジトリ> switch main`
+2. `git -C <リポジトリ> pull --ff-only origin main`（`allowed_domains: ["github.com"]` 付き）
+3. `git -C <リポジトリ> branch -d add/<slug>`（`.git/config` を更新できない警告が出るが、ブランチは消える）
+
 ## 9. デプロイの確認
 
 1. 公開 URL が表示されるまで待つ。次のようなループを `run_in_background` で、`allowed_domains: ["tech-blog.am9323.com"]` 付きで実行する（最大 15 分）
@@ -103,5 +111,6 @@ gh pr merge <PR番号> --repo am-9323/my-tech-blog --merge --delete-branch
 
 - 公開した記事の URL
 - PR の URL とマージコミット
+- 作業ブランチを削除し、手元の main を最新にしたこと
 - CI（`check`）と Cloudflare（`Workers Builds`）の結果
 - 手順 2 で見つけた注意点（あれば）

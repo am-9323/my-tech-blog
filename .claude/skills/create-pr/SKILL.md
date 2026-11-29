@@ -21,7 +21,7 @@ argument-hint: "[ブランチ名や PR の補足（任意）]"
 
 次の内容をまとめて提示し、承認を得る。
 
-- **ブランチ名**：main にいる場合は新しく作る。英語の kebab-case で短く（例: `add-ci`、`fix-rss-icon`）。引数で指定があればそれを使う
+- **ブランチ名**：main にいる場合は新しく作る（手元の main を最新にしてから、そこから作る）。英語の kebab-case で短く（例: `add-ci`、`fix-rss-icon`）。引数で指定があればそれを使う
 - **コミット対象のファイル**：一覧で示す
 - **コミットメッセージ**：`add: …` / `fix: …`（日本語）
 - **PR のタイトルと本文**：タイトルはコミットメッセージと同じでよい。本文は「概要」「変更内容」「確認したこと」の見出しで書く
@@ -30,7 +30,11 @@ argument-hint: "[ブランチ名や PR の補足（任意）]"
 
 ## 3. ブランチ作成・コミット
 
-- main にいる場合は `git switch -c <ブランチ名>`
+git は `git -C <リポジトリの絶対パス> ...` の形で単独のコマンドとして実行する（`cd … &&` でつなぐと sandbox 内で動き、`.git` への書き込みで失敗しやすい）。
+
+- main にいる場合は、先に `git pull --ff-only origin main` を `allowed_domains: ["github.com"]` 付きで実行して手元の main を最新にし、それから `git switch -c <ブランチ名>` でブランチを作る（未コミットの変更はそのまま持ち越される）
+  - pull が未コミットの変更とぶつかる、または fast-forward できない場合は止めて報告する
+- 作業ブランチが手元の古い main から切られていて、origin/main より遅れている場合は、PR を作る前にユーザーに伝えて rebase するか確認する
 - `git add` はファイルを個別に指定する（`-A` や `.` は使わない）
 - コミットメッセージの末尾には、会話中で指示されている attribution の行を付ける
 
@@ -63,6 +67,16 @@ gh pr checks <PR番号> --repo am-9323/my-tech-blog --watch
 - チェックは2つある：GitHub Actions の `check` と、Cloudflare の `Workers Builds: my-tech-blog`
 - 結果は両方の成否を報告する
 - Cloudflare が失敗した場合、ログはダッシュボードでしか見られない。出力に含まれるビルドページの URL を示し、ユーザーにログを貼ってもらう
+
+## 7. マージ後の後片づけ
+
+このスキルはマージまではしない。ユーザーの指示でマージしたとき、またはユーザーがマージしたと伝えてきたときは、次を行う（それぞれ単独で実行する）。
+
+1. `gh pr view <PR番号> --repo am-9323/my-tech-blog --json state,mergeCommit` でマージ済みであることを確認する
+2. リモートのブランチが残っていれば消す（`gh pr merge` に `--delete-branch` を付けていれば消えている）
+3. `git -C <リポジトリ> switch main`
+4. `git -C <リポジトリ> pull --ff-only origin main`（`allowed_domains: ["github.com"]` 付き）
+5. `git -C <リポジトリ> branch -d <ブランチ名>`（`.git/config` を更新できない警告が出るが、ブランチは消える）
 
 ## 失敗したときの修正
 
