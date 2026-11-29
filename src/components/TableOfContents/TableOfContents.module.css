@@ -1,5 +1,8 @@
+/*
+ * スマホ（64rem 未満）: 開閉ボタン付きの折りたたみ式。初期状態は閉じている
+ * PC（64rem 以上）: 開閉ボタンを隠し、常に展開したサイドバー
+ */
 .toc {
-  padding: 1.25rem 1.25rem 1rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -10,17 +13,69 @@
   .toc {
     max-height: calc(100vh - 3rem);
     overflow-y: auto;
+    padding: 1.25rem 1.25rem 1rem;
   }
 }
+
+/* 開閉ボタン（スマホのみ）。タップしやすいよう、枠いっぱいに広げる */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+}
+/* 下向きの山かっこ。開いているときは上向きにする */
+.icon {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform 0.2s;
+}
+.toggle[aria-expanded='true'] .icon {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+/* PC用の見出し */
 .title {
+  display: none;
   margin: 0 0 0.75rem;
   font-weight: bold;
 }
+
 .list {
   margin: 0;
-  padding: 0;
+  padding: 0 1.25rem 1rem;
   list-style: none;
 }
+.list[data-open='false'] {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .toggle {
+    display: none;
+  }
+  .title {
+    display: block;
+  }
+  .list,
+  .list[data-open='false'] {
+    display: block;
+    padding: 0;
+  }
+}
+
 .list a {
   display: block;
   padding: 0.3rem 0 0.3rem 0.875rem;
