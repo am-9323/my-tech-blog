@@ -8,9 +8,14 @@ interface Props {
   description?: string;
   /** 記事ページなど、2カラムで横幅を広く使うページで true にする */
   wide?: boolean;
+  /** 記事ページで渡す。og:type を article にし、公開日・更新日のメタタグを出す */
+  article?: {
+    publishedTime: Date;
+    modifiedTime?: Date;
+  };
 }
 
-const { title, description = SITE_DESCRIPTION, wide = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, wide = false, article } = Astro.props;
 const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -27,7 +32,17 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {
+      article && (
+        <>
+          <meta property="article:published_time" content={article.publishedTime.toISOString()} />
+          {article.modifiedTime && (
+            <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />
+          )}
+        </>
+      )
+    }
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />

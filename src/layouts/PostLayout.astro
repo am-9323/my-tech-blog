@@ -16,7 +16,12 @@ const { post, headings } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, heroImage } = post.data;
 ---
 
-<BaseLayout title={title} description={description} wide>
+<BaseLayout
+  title={title}
+  description={description}
+  wide
+  article={{ publishedTime: pubDate, modifiedTime: updatedDate }}
+>
   <div class="post-layout">
     <header class="post-header">
       <h1>{title}</h1>
