@@ -81,9 +81,11 @@ gh pr merge <PR番号> --repo am-9323/my-tech-blog --merge --delete-branch
 
 続けて、手元の後片づけをする（それぞれ単独で実行する）。
 
-1. `git -C <リポジトリ> switch main`
-2. `git -C <リポジトリ> pull --ff-only origin main`（`allowed_domains: ["github.com"]` 付き）
+1. 作業ブランチにいるまま `git -C <リポジトリ> fetch origin main:main` で手元の main をリモートの最新に進める（`allowed_domains: ["github.com"]` 付き。ファイルは触らない）
+2. `git -C <リポジトリ> switch main`
 3. `git -C <リポジトリ> branch -d add/<slug>`（`.git/config` を更新できない警告が出るが、ブランチは消える）
+
+main を進める前に切り替えないこと（理由と、切り替えで警告が出たときの戻し方は `create-pr` の手順 7 を参照）。
 
 ## 9. デプロイの確認
 
