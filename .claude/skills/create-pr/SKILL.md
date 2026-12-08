@@ -74,9 +74,11 @@ gh pr checks <PR番号> --repo am-9323/my-tech-blog --watch
 
 1. `gh pr view <PR番号> --repo am-9323/my-tech-blog --json state,mergeCommit` でマージ済みであることを確認する
 2. リモートのブランチが残っていれば消す（`gh pr merge` に `--delete-branch` を付けていれば消えている）
-3. `git -C <リポジトリ> switch main`
-4. `git -C <リポジトリ> pull --ff-only origin main`（`allowed_domains: ["github.com"]` 付き）
+3. 作業ブランチにいるまま `git -C <リポジトリ> fetch origin main:main` で手元の main をリモートの最新に進める（`allowed_domains: ["github.com"]` 付き。ファイルは触らない）
+4. `git -C <リポジトリ> switch main`
 5. `git -C <リポジトリ> branch -d <ブランチ名>`（`.git/config` を更新できない警告が出るが、ブランチは消える）
+
+main を進める前に切り替えないこと。古い main へ切り替えると、sandbox で書き換えられない `.claude/skills` のファイルを戻せず、未追跡で残って main を更新できなくなる。手順 4 で `unable to unlink` などの警告が出た場合は、`~/Work/_harness/Context/knowledge/claude-code-sandbox.md` の手順（ファイルが origin/main と同じことを確かめてから `git reset origin/main`）で戻す。
 
 ## 失敗したときの修正
 
