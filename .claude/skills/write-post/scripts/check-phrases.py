@@ -122,7 +122,8 @@ def check(text, allow, o):
                 if m and m.group(0) not in allow and not any(a in m.group(0) for a in allow):
                     out.append(f'{i}: {name}「{m.group(0)}」→ {fix}')
             if not is_heading:
-                bangs += len(re.findall(r'[！!]', re.sub(r'\[[^\]]*\]\([^)]*\)', '', body)))
+                # リンクと HTML コメント（下書きの TODO）の「!」は数えない
+                bangs += len(re.findall(r'[！!]', re.sub(r'\[[^\]]*\]\([^)]*\)|<!--.*?(-->|$)', '', body)))
                 bolds += len(re.findall(r'\*\*[^*]+\*\*', body))
                 emojis += len(EMOJI.findall(body))
                 if len(re.findall(r'`[^`]+`', s)) >= o['--code']:
