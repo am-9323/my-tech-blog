@@ -4,7 +4,6 @@
 - パッケージマネージャーは pnpm（例: `pnpm build`）
 - 変更後は `pnpm check`（型チェック・frontmatter 検証）と `pnpm build` が通ることを確認する
 - CI（`.github/workflows/ci.yml`）で `pnpm check` → `pnpm build` → `pnpm check:dist`（下書き混入・必須ファイルの検査）を実行している
-- 開発サーバーは起動しない（AGENTS.md の記載より優先）。表示の確認は `pnpm build` の出力（`dist/`）で行い、ブラウザでの確認はユーザーに依頼する
 - 記事の追加方法・slug・frontmatter のルールは README.md を参照
 - 記事を書く・直すときは write-post スキル（`.claude/skills/write-post/`）、公開するときは publish-post スキルに従う
 

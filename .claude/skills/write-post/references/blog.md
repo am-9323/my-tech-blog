@@ -72,4 +72,4 @@ astro-expressive-code で表示される。
 ## 確かめ方
 
 - `pnpm check`（型と frontmatter）と `pnpm build` が通ることを確かめる。
-- 下書きはビルドの出力（`dist/`）に含まれないので、見た目は著者に `pnpm dev` で確かめてもらう。Claude は開発サーバーを起動しない。
+- 下書きはビルドの出力（`dist/`）に含まれないので、見た目は開発サーバー（`pnpm dev`。同じネットワークのスマホで見るときは `pnpm devh`）で著者に確かめてもらう。サーバーは Claude が起動してよい。
